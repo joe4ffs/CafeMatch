@@ -1,0 +1,52 @@
+spring:
+  application:
+    name: cafematch-backend
+  config:
+    # Local secrets live in backend/.env (git-ignored). Real env vars still win.
+    import: optional:file:.env[.properties]
+  datasource:
+    # Supabase Postgres. Use the "Session pooler" connection string from
+    # Supabase Dashboard -> Connect (the direct host is IPv6-only).
+    url: ${SUPABASE_DB_URL:jdbc:postgresql://localhost:5432/postgres}
+    username: ${SUPABASE_DB_USER:postgres}
+    password: ${SUPABASE_DB_PASSWORD:}
+    hikari:
+      maximum-pool-size: 5
+      connection-timeout: 5000
+
+server:
+  port: ${PORT:8080}
+
+cafematch:
+  cors:
+    # Comma-separated origin patterns. Add your deployed web URL here in production.
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:*,http://127.0.0.1:*}
+  ai:
+    # Natural-language search: text -> structured preferences (never picks cafes).
+    gemini-api-key: ${GEMINI_API_KEY:}
+    gemini-model: ${GEMINI_MODEL:gemini-3.5-flash-lite}
+    gemini-fallback-models: gemini-3.6-flash,gemini-flash-lite-latest
+    # Per model call. Models are hedged (next one starts after 2.5 s) and the whole parse stops at 12 s;
+    # after that a basic reader still picks out the area and budget.
+    timeout: 12s
+  recommendation:
+    max-results: 10
+    weights:
+      distance: 0.20
+      budget: 0.20
+      vibe: 0.20
+      purpose: 0.15
+      rating: 0.15
+      requirements: 0.10
+  supabase:
+    # Project URL, e.g. https://abcd1234.supabase.co. Used to verify login tokens (JWKS).
+    url: ${SUPABASE_URL:}
+    # Only for older projects that still sign tokens with the legacy HS256 secret.
+    jwt-secret: ${SUPABASE_JWT_SECRET:}
+  places:
+    # google = real Google Places data; demo = fictional sample cafés (no key/billing needed)
+    provider: ${PLACES_PROVIDER:google}
+    api-key: ${GOOGLE_PLACES_API_KEY:}
+    base-url: https://places.googleapis.com
+    connect-timeout: 3s
+    read-timeout: 8s

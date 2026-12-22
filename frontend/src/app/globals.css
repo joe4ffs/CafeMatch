@@ -1,0 +1,192 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Elevation scale (design-system/cafematch/MASTER.md §4). Warm-tinted, never grey. */
+@theme {
+  --shadow-rest: 0 1px 0 rgb(33 22 15 / 0.04), 0 1px 2px rgb(33 22 15 / 0.04);
+  --shadow-lift: 0 14px 30px -18px rgb(33 22 15 / 0.35), 0 4px 10px -6px rgb(33 22 15 / 0.12);
+  --shadow-float: 0 32px 64px -28px rgb(33 22 15 / 0.45), 0 12px 24px -12px rgb(33 22 15 / 0.18);
+}
+
+@theme inline {
+  --font-display: var(--font-display);
+  --color-caramel: var(--caramel);
+  --color-caramel-ink: var(--caramel-ink);
+  --color-night: var(--night);
+  --color-night-2: var(--night-2);
+  --color-night-foreground: var(--night-foreground);
+  --color-night-muted: var(--night-muted);
+  --ease-brew: var(--ease-brew);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-sans), var(--font-bengali), sans-serif;
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --background: #f7f1e8;
+  --foreground: #21160f;
+  --card: #fffbf5;
+  --card-foreground: #21160f;
+  --popover: #fffbf5;
+  --popover-foreground: #21160f;
+  --primary: #2a1b12;
+  --primary-foreground: #f7f1e8;
+  --secondary: #efe5d6;
+  --secondary-foreground: #2a1b12;
+  --muted: #efe6d9;
+  --muted-foreground: #6b5b4e;
+  --accent: #f1e4d0;
+  --accent-foreground: #2a1b12;
+  --destructive: #b42318;
+  --border: #e6dccd;
+  --input: #dccfbd;
+  --ring: #c98a3a;
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --radius: 0.625rem;
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+  /* CafeMatch brand tokens (design-system/cafematch/MASTER.md) */
+  --caramel: #c98a3a;
+  --caramel-ink: #8a5a1c;
+  --night: #150e0a;
+  --night-2: #21160f;
+  --night-foreground: #f3e9da;
+  --night-muted: #bfae98;
+  --ease-brew: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dark {
+  --background: oklch(0.17 0.012 50);
+  --foreground: oklch(0.96 0.01 75);
+  --card: oklch(0.22 0.015 50);
+  --card-foreground: oklch(0.96 0.01 75);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.78 0.09 65);
+  --primary-foreground: oklch(0.2 0.02 50);
+  --secondary: oklch(0.28 0.02 50);
+  --secondary-foreground: oklch(0.96 0.01 75);
+  --muted: oklch(0.27 0.015 50);
+  --muted-foreground: oklch(0.72 0.02 65);
+  --accent: oklch(0.3 0.03 55);
+  --accent-foreground: oklch(0.96 0.01 75);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.6 0.07 60);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+    /* Keep anchor targets and focused elements clear of the sticky header. */
+    scroll-padding-top: 5rem;
+  }
+}
+/* Ambient motion: only for people who have not asked for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .animate-steam {
+    animation: steam 7s var(--ease-brew) infinite;
+  }
+  .animate-lamp {
+    animation: lamp 9s ease-in-out infinite alternate;
+  }
+  /* Entrances that need no JavaScript: content is visible in the server HTML. */
+  .rise-in {
+    animation: rise-in 0.7s var(--ease-brew) both;
+  }
+  .fade-in {
+    animation: fade-in 0.6s var(--ease-brew) both;
+  }
+}
+
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(12px); filter: blur(6px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes steam {
+  0% { transform: translateY(8px) scaleY(0.9); opacity: 0; }
+  30% { opacity: 0.55; }
+  100% { transform: translateY(-28px) scaleY(1.1); opacity: 0; }
+}
+
+@keyframes lamp {
+  from { transform: translate3d(-2%, 0, 0) scale(1); opacity: 0.85; }
+  to { transform: translate3d(2%, -2%, 0) scale(1.06); opacity: 1; }
+}
