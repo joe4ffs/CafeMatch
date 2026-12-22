@@ -3,11 +3,12 @@
 /* eslint-disable @next/next/no-img-element -- photos/logos come from Google (via our proxy) and the café's own site */
 import { useQuery } from "@tanstack/react-query";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
-import { ArrowLeft, AtSign, Coffee, ExternalLink, Globe, MapPin, Phone, TriangleAlert } from "lucide-react";
+import { ArrowLeft, AtSign, Coffee, ExternalLink, Globe, MapPin, Phone, Store, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 
+import { useAuth } from "@/components/auth/auth-provider";
 import { AtAGlance } from "@/components/cafe-details/at-a-glance";
 import { MenuSection } from "@/components/cafe-details/menu-section";
 import { type FacilityTile, FacilityTiles, HoursList, Panel, QualityBars } from "@/components/cafe-details/panels";
@@ -184,6 +185,8 @@ function Details({ cafe, enrichment }: { cafe: CafeDetails; enrichment: CafeEnri
               </ul>
             </Panel>
           )}
+
+          <OwnerCallout placeId={cafe.id} />
 
           {showGallery && (
             <Panel id="photos" title="Photos" eyebrow="Shared on Google Maps" index={6} className="lg:col-span-12">
@@ -493,6 +496,26 @@ function DetailsSkeleton() {
           <div className="h-64 animate-pulse rounded-lg bg-secondary lg:col-span-7" />
         </div>
       </div>
+    </div>
+  );
+}
+
+/** Owners confirm facts; hidden when accounts aren't set up (there'd be nothing to sign in to). */
+function OwnerCallout({ placeId }: { placeId: string }) {
+  const { enabled } = useAuth();
+  if (!enabled) return null;
+  return (
+    <div className="flex flex-col gap-3 rounded-lg border border-dashed px-5 py-4 sm:flex-row sm:items-center sm:justify-between lg:col-span-12">
+      <p className="flex items-center gap-3 text-sm text-muted-foreground">
+        <Store className="size-4 shrink-0 text-caramel-ink" aria-hidden />
+        Own or manage this café? Confirm its facts so the right guests find you.
+      </p>
+      <Link
+        href={`/owner/claim?placeId=${encodeURIComponent(placeId)}`}
+        className="text-sm font-medium underline decoration-caramel/60 underline-offset-4 hover:decoration-caramel"
+      >
+        Claim this café
+      </Link>
     </div>
   );
 }

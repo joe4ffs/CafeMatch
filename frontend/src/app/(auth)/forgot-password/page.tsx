@@ -10,7 +10,7 @@ import { AuthShell, FieldError, FormError } from "@/components/auth/auth-shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { supabase } from "@/lib/supabase";
+import { getSupabase } from "@/lib/supabase";
 
 const schema = z.object({ email: z.email("Enter a valid email") });
 
@@ -21,7 +21,7 @@ export default function ForgotPasswordPage() {
 
   const onSubmit = form.handleSubmit(async ({ email }) => {
     setError(null);
-    const { error } = await supabase!.auth.resetPasswordForEmail(email, {
+    const { error } = await (await getSupabase()).auth.resetPasswordForEmail(email, {
       redirectTo: `${window.location.origin}/reset-password`,
     });
     if (error) setError(error.message);

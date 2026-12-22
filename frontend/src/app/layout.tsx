@@ -24,11 +24,14 @@ const fraunces = Fraunces({
 const bengali = Noto_Sans_Bengali({
   variable: "--font-bengali",
   subsets: ["bengali"],
+  // Only needed for ৳ and Bangla text; the browser fetches it when such a glyph appears.
+  preload: false,
 });
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+  preload: false,
 });
 
 const description =

@@ -29,6 +29,7 @@ The browser only talks to Next.js. Next.js forwards `/api/*` to Spring Boot on t
 - [x] Demo mode: fictional, clearly labelled cafés for development without Google billing
 - [x] Location search: type any area, road or landmark (Google Places Autocomplete; built-in Dhaka areas in demo mode). Works when GPS is denied or slow, and the pick is remembered across pages
 - [x] Hardening: per-client rate limits on paid endpoints (plus a global cap on AI calls), one problem-details error format, error pages, page titles, social preview image, sitemap and robots.txt
+- [x] Café owners: claim a café, confirm its facts (Wi-Fi, outlets, quietness, …) shown as "Confirmed by the café" and weighted above reviews in matches; admins approve claims for real cafés (demo cafés are approved instantly)
 - [ ] Map view (needs Google Maps billing: Places results must be shown on a Google Map)
 - [ ] Saved preferences, recommendation history, 👍/👎 feedback, visits and reviews
 
@@ -51,13 +52,14 @@ To start the servers by hand instead, run `cd backend; .\mvnw.cmd spring-boot:ru
 Without this step the app works fully, but the Sign in button and the save hearts stay hidden.
 
 1. Create a project at https://supabase.com.
-2. In **SQL Editor**, paste and run `supabase/migrations/20260924000000_init.sql`.
+2. In **SQL Editor**, run every file in `supabase/migrations/` in name order.
 3. **Backend:** in `backend/.env`, uncomment and fill in:
    - `SUPABASE_URL`, from Project Settings → API
    - `SUPABASE_DB_URL`, `SUPABASE_DB_USER` and `SUPABASE_DB_PASSWORD`, from **Connect → Session pooler**
 4. **Frontend:** copy `frontend/.env.local.example` to `frontend/.env.local`, then fill in the URL and the publishable key.
 5. In Supabase **Authentication → URL Configuration**, add `http://localhost:3000/**` to the Redirect URLs.
-6. Optional Google sign-in: in **Authentication → Providers → Google**, add a Google OAuth client ID and secret.
+6. Owner claims for real cafés are approved by admins: set `ADMIN_EMAILS=you@example.com` (comma-separated) in `backend/.env`. Admins see **Review owner claims** at `/owner`.
+7. Optional Google sign-in: in **Authentication → Providers → Google**, add a Google OAuth client ID and secret.
 
 The backend verifies Supabase access tokens (JWKS, with issuer and audience checks). Everything under `/api/favorites` requires sign-in, and all other endpoints are public.
 
@@ -106,11 +108,14 @@ First-party evidence (owner confirmations, visit feedback, user reports) has tab
 | GET | `/api/config` | `{placesProvider, authConfigured, aiConfigured}`, used by the web app |
 | GET | `/api/health` | shows which keys are configured and whether the database is reachable |
 
-## Checks
+## Tests
 ```powershell
-cd backend;  .\mvnw.cmd test
+cd backend;  .\mvnw.cmd test          # unit + API/security tests (no network, no database)
 cd frontend; npm run lint; npm run build
+cd frontend; npm run test:e2e         # Playwright, desktop + mobile, against a production build in demo mode
 ```
+- **End-to-end** (`frontend/e2e/`): guest journeys (match flow, café page and back, nearby list), no-GPS place search, edge cases (unknown café, 404, backend errors, rate limits, HTML in user text), link previews, and axe-core accessibility scans (WCAG 2.1 AA) plus a keyboard-only run. The first run downloads a test browser: `npx playwright install chromium`.
+- **Accounts and owners** (`e2e/accounts-and-owners.spec.ts`) run only when Supabase is configured with *Confirm email* off: saved cafés, claiming a demo café, confirming facts, and that other users can't edit it. Each run creates throwaway `@example.com` users.
 
 ## Deployment (later)
 Deploy the frontend to Vercel with `BACKEND_URL` set to the backend's address and `NEXT_PUBLIC_SITE_URL` set to the site's own URL (used for link previews and the sitemap). Deploy the backend to Render or Railway with the environment variables above. The database is Supabase.

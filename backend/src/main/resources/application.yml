@@ -18,6 +18,8 @@ server:
   port: ${PORT:8080}
 
 cafematch:
+  # Comma-separated emails allowed to approve café owner claims.
+  admin-emails: ${ADMIN_EMAILS:}
   cors:
     # Comma-separated origin patterns. Add your deployed web URL here in production.
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:*,http://127.0.0.1:*}

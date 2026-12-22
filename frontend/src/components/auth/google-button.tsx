@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { supabase } from "@/lib/supabase";
+import { getSupabase } from "@/lib/supabase";
 
 /** Requires the Google provider to be enabled in Supabase → Authentication → Providers. */
 export function GoogleButton({ next }: { next: string }) {
@@ -21,7 +21,7 @@ export function GoogleButton({ next }: { next: string }) {
         onClick={async () => {
           setPending(true);
           setError(null);
-          const { error } = await supabase!.auth.signInWithOAuth({
+          const { error } = await (await getSupabase()).auth.signInWithOAuth({
             provider: "google",
             options: { redirectTo: `${window.location.origin}${next}` },
           });

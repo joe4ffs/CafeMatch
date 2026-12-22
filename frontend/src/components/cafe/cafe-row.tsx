@@ -41,7 +41,7 @@ export function CafeRow({
       transition={{ duration: 0.45, delay, ease: [0.22, 1, 0.36, 1] }}
       className="group relative -mx-3 grid grid-cols-[2.5rem_1fr_auto] items-start gap-4 rounded-md border-b px-3 py-6 transition-colors duration-200 hover:bg-card focus-within:bg-card sm:grid-cols-[3rem_6.5rem_1fr_auto] sm:gap-6"
     >
-      <span className="pt-1 font-display text-3xl leading-none text-caramel italic" aria-hidden>
+      <span className="pt-1 font-display text-3xl leading-none text-caramel-ink italic" aria-hidden>
         {String(index + 1).padStart(2, "0")}
       </span>
       <CafeVisual

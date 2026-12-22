@@ -100,6 +100,7 @@ function MatchFlowInner() {
   );
   const runId = useRef(0);
   const skipScrollReset = useRef(restored != null);
+  const firstStage = useRef(true);
   const lastScrollY = useRef(restored?.scrollY ?? 0);
 
   // The search lives at ?view=results (pushed via the router-integrated History API), so the
@@ -141,12 +142,21 @@ function MatchFlowInner() {
 
   // Each stage starts at the top, and focus moves to its heading for screen readers.
   useEffect(() => {
+    // A fresh page load already starts at the top, with focus wherever the user puts it.
+    const first = firstStage.current;
+    firstStage.current = false;
     if (skipScrollReset.current) {
       skipScrollReset.current = false; // restored results keep their scroll position
       return;
     }
+    if (first) return;
     window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
-    const t = setTimeout(() => document.getElementById("stage-heading")?.focus({ preventScroll: true }), 450);
+    const t = setTimeout(() => {
+      // Never pull focus away from a field the user has already moved into.
+      const active = document.activeElement;
+      if (active && active !== document.body && active.matches("input, textarea, select, [contenteditable]")) return;
+      document.getElementById("stage-heading")?.focus({ preventScroll: true });
+    }, 450);
     return () => clearTimeout(t);
   }, [stage.name, reduce]);
 

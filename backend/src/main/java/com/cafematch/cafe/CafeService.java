@@ -18,6 +18,7 @@ import com.cafematch.enrichment.EnrichmentService;
 import com.cafematch.intelligence.Attribute;
 import com.cafematch.intelligence.AttributeEstimate;
 import com.cafematch.intelligence.CafeIntelligence;
+import com.cafematch.owner.FirstPartyEvidence;
 import com.cafematch.places.GooglePlace;
 import com.cafematch.places.PlacesProvider;
 import com.cafematch.recommendation.RecommendationEngine;
@@ -32,10 +33,12 @@ public class CafeService {
 
     private final PlacesProvider places;
     private final EnrichmentService enrichment;
+    private final FirstPartyEvidence evidence;
 
-    public CafeService(PlacesProvider places, EnrichmentService enrichment) {
+    public CafeService(PlacesProvider places, EnrichmentService enrichment, FirstPartyEvidence evidence) {
         this.places = places;
         this.enrichment = enrichment;
+        this.evidence = evidence;
     }
 
     public List<CafeSummary> nearby(double lat, double lng, int radiusMeters, int limit) {
@@ -83,7 +86,7 @@ public class CafeService {
                 new Amenities(p.dineIn(), p.takeout(), p.outdoorSeating(), p.goodForGroups(),
                         p.servesCoffee(), p.servesDessert(), p.servesBreakfast(), p.restroom(), p.reservable()),
                 walkMinutes(distance(p, userLat, userLng)),
-                intelligence(CafeIntelligence.of(p)),
+                intelligence(CafeIntelligence.of(p, evidence.forPlace(p.id()))),
                 p.primaryType());
     }
 

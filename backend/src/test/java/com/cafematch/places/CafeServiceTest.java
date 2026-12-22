@@ -15,6 +15,7 @@ import com.cafematch.cafe.CafeDtos.CafeSummary;
 import com.cafematch.cafe.CafeService;
 import com.cafematch.common.UpstreamException;
 import com.cafematch.config.PlacesProperties;
+import com.cafematch.owner.FirstPartyEvidence;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpMethod;
@@ -34,7 +35,7 @@ class CafeServiceTest {
         RestClient.Builder builder = RestClient.builder().baseUrl(BASE).defaultHeader("X-Goog-Api-Key", "test-key");
         server = MockRestServiceServer.bindTo(builder).build();
         PlacesProperties props = new PlacesProperties("test-key", BASE, Duration.ofSeconds(1), Duration.ofSeconds(1));
-        service = new CafeService(new PlacesClient(builder.build(), props), null);
+        service = new CafeService(new PlacesClient(builder.build(), props), null, new FirstPartyEvidence(null, ""));
     }
 
     @Test

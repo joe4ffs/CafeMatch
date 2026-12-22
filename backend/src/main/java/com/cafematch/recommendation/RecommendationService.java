@@ -3,6 +3,7 @@ package com.cafematch.recommendation;
 import java.util.List;
 
 import com.cafematch.enrichment.EnrichmentService;
+import com.cafematch.owner.FirstPartyEvidence;
 import com.cafematch.places.GooglePlace;
 import com.cafematch.places.PlacesProvider;
 import com.cafematch.recommendation.RecommendationDtos.RecommendationResponse;
@@ -15,11 +16,14 @@ public class RecommendationService {
     private final PlacesProvider places;
     private final RecommendationEngine engine;
     private final EnrichmentService enrichment;
+    private final FirstPartyEvidence evidence;
 
-    public RecommendationService(PlacesProvider places, RecommendationEngine engine, EnrichmentService enrichment) {
+    public RecommendationService(PlacesProvider places, RecommendationEngine engine, EnrichmentService enrichment,
+            FirstPartyEvidence evidence) {
         this.places = places;
         this.engine = engine;
         this.enrichment = enrichment;
+        this.evidence = evidence;
     }
 
     private static List<GooglePlace> merge(List<GooglePlace> a, List<GooglePlace> b) {
@@ -48,7 +52,8 @@ public class RecommendationService {
             String where = prefs.hasPlace() && !prefs.namesACafe() ? " in " + prefs.place() : "";
             candidates = merge(candidates, places.searchTextForRecommendation("famous cafe" + where, lat, lng));
         }
-        RecommendationResponse response = engine.recommend(candidates, prefs, lat, lng);
+        var firstParty = evidence.forPlaces(candidates.stream().map(GooglePlace::id).filter(java.util.Objects::nonNull).toList());
+        RecommendationResponse response = engine.recommend(candidates, prefs, lat, lng, firstParty);
         // Warm the enrichment cache for cafés the user is likely to open next.
         response.recommendations().forEach(r -> enrichment.enqueue(r.cafe().id(), r.cafe().websiteUri()));
         return response;

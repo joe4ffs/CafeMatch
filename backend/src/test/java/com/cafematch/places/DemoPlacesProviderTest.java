@@ -63,4 +63,21 @@ class DemoPlacesProviderTest {
         assertThat(res.recommendations().getFirst().cafe().name()).isIn("Demo Quiet Pages Café", "Demo Focus Lab Coffee");
         assertThat(res.excluded()).containsKey("closed now");
     }
+
+    @Test
+    void ownerConfirmationOutweighsAReviewAndChangesTheResult() {
+        List<GooglePlace> cafes = demo.searchNearbyForRecommendation(LAT, LNG, 2000);
+        String beans = cafes.stream().filter(p -> p.displayName().text().equals("Demo Budget Beans")).findFirst().orElseThrow().id();
+        Preferences wifi = new Preferences(null, Set.of(), null, null, 2.0, Set.of(Requirement.WIFI), null, null);
+        var engine = new RecommendationEngine(RecommendationProperties.defaults());
+        java.util.function.Function<Boolean, java.util.Optional<String>> ranked = ownerSaysWifi -> engine
+                .recommend(cafes, wifi, LAT, LNG, java.util.Map.of(beans, List.of(new com.cafematch.intelligence.Observation(
+                        com.cafematch.intelligence.Attribute.WIFI, ownerSaysWifi,
+                        com.cafematch.intelligence.Observation.Source.CAFE_OWNER))))
+                .recommendations().stream().map(r -> r.cafe().id()).filter(beans::equals).findFirst();
+
+        // A review says "No wifi"; the owner confirming Wi-Fi (weight 4 vs 1) keeps it in, denying it rules it out.
+        assertThat(ranked.apply(true)).contains(beans);
+        assertThat(ranked.apply(false)).isEmpty();
+    }
 }

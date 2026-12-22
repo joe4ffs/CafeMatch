@@ -21,6 +21,7 @@ import com.cafematch.cafe.CafeService;
 import com.cafematch.intelligence.Attribute;
 import com.cafematch.intelligence.AttributeEstimate;
 import com.cafematch.intelligence.CafeIntelligence;
+import com.cafematch.intelligence.Observation;
 import com.cafematch.intelligence.Confidence;
 import com.cafematch.places.GooglePlace;
 import com.cafematch.recommendation.Preferences.Purpose;
@@ -66,6 +67,12 @@ public class RecommendationEngine {
     }
 
     public RecommendationResponse recommend(List<GooglePlace> places, Preferences prefs, double lat, double lng) {
+        return recommend(places, prefs, lat, lng, Map.of());
+    }
+
+    /** @param firstParty CafeMatch's own evidence per place id (owner confirmations, visitor feedback) */
+    public RecommendationResponse recommend(List<GooglePlace> places, Preferences prefs, double lat, double lng,
+            Map<String, List<Observation>> firstParty) {
         Weights weights = Weights.forRequest(props.weights(), prefs);
         Map<String, Integer> excluded = new LinkedHashMap<>();
         List<Scored> scored = new ArrayList<>();
@@ -76,7 +83,7 @@ public class RecommendationEngine {
                 continue;
             }
             CafeSummary cafe = CafeService.toSummary(place, lat, lng);
-            CafeIntelligence intel = CafeIntelligence.of(place);
+            CafeIntelligence intel = CafeIntelligence.of(place, firstParty.getOrDefault(place.id(), List.of()));
             // The café the user asked for by name always shows; its drawbacks become caveats instead.
             boolean isNamed = prefs.namesACafe() && isNamedCafe(place, prefs.place());
             String rejection = isNamed ? null : hardFilter(cafe, intel, prefs);

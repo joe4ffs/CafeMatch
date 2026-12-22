@@ -12,7 +12,7 @@ import { AuthShell, FieldError, FormError } from "@/components/auth/auth-shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { supabase } from "@/lib/supabase";
+import { getSupabase } from "@/lib/supabase";
 
 const schema = z
   .object({
@@ -30,7 +30,7 @@ export default function ResetPasswordPage() {
 
   const onSubmit = form.handleSubmit(async ({ password }) => {
     setError(null);
-    const { error } = await supabase!.auth.updateUser({ password });
+    const { error } = await (await getSupabase()).auth.updateUser({ password });
     if (error) setError(error.message);
     else router.replace("/match");
   });

@@ -14,7 +14,7 @@ import { GoogleButton, OrDivider } from "@/components/auth/google-button";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { supabase } from "@/lib/supabase";
+import { getSupabase } from "@/lib/supabase";
 
 const schema = z
   .object({
@@ -46,7 +46,7 @@ function SignupForm() {
 
   const onSubmit = form.handleSubmit(async ({ email, password }) => {
     setError(null);
-    const { data, error } = await supabase!.auth.signUp({
+    const { data, error } = await (await getSupabase()).auth.signUp({
       email,
       password,
       options: { emailRedirectTo: `${window.location.origin}${next}` },

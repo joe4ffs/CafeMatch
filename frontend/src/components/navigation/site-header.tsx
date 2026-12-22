@@ -1,6 +1,6 @@
 "use client";
 
-import { Coffee, Heart, LogOut, UserRound } from "lucide-react";
+import { Coffee, Heart, LogOut, Store, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 
@@ -87,6 +87,10 @@ function AccountMenu() {
         <DropdownMenuItem onClick={() => router.push("/favorites")}>
           <Heart aria-hidden />
           Saved cafés
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => router.push("/owner")}>
+          <Store aria-hidden />
+          For café owners
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => router.push("/profile")}>
           <UserRound aria-hidden />

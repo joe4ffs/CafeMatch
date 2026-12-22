@@ -13,7 +13,7 @@ import { GoogleButton, OrDivider } from "@/components/auth/google-button";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { supabase } from "@/lib/supabase";
+import { getSupabase } from "@/lib/supabase";
 
 const schema = z.object({
   email: z.email("Enter a valid email"),
@@ -41,7 +41,7 @@ function LoginForm() {
 
   const onSubmit = form.handleSubmit(async ({ email, password }) => {
     setError(null);
-    const { error } = await supabase!.auth.signInWithPassword({ email, password });
+    const { error } = await (await getSupabase()).auth.signInWithPassword({ email, password });
     if (error) setError(error.message === "Invalid login credentials" ? "Wrong email or password." : error.message);
   });
 

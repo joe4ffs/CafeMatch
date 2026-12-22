@@ -114,3 +114,65 @@ export function setFavorite(token: string, placeId: string, saved: boolean) {
     token,
   });
 }
+
+export type ClaimRole = "OWNER" | "MANAGER" | "STAFF";
+export type ClaimStatus = "PENDING" | "APPROVED" | "REJECTED";
+
+export interface OwnerClaim {
+  id: string;
+  placeId: string;
+  cafeName: string;
+  role: ClaimRole;
+  status: ClaimStatus;
+  createdAt: string;
+}
+
+export type FactKey =
+  | "WIFI"
+  | "CHARGING"
+  | "OUTDOOR_SEATING"
+  | "GROUP_SEATING"
+  | "DESSERT"
+  | "BREAKFAST"
+  | "TAKEAWAY"
+  | "QUIETNESS"
+  | "STUDY"
+  | "LONG_STAY"
+  | "COZY"
+  | "SOCIAL"
+  | "DATE";
+
+export interface CafeFacts {
+  placeId: string;
+  cafeName: string;
+  facts: Partial<Record<FactKey, boolean>>;
+}
+
+export interface ClaimForReview extends OwnerClaim {
+  phone: string | null;
+  note: string | null;
+  email: string;
+}
+
+export const fetchMe = (token: string) => request<{ email: string | null; admin: boolean }>("/api/me", { token });
+
+export const fetchMyClaims = (token: string) => request<OwnerClaim[]>("/api/owner/claims", { token });
+
+export const submitClaim = (
+  token: string,
+  claim: { placeId: string; role: ClaimRole; phone: string | null; note: string | null },
+) => request<OwnerClaim>("/api/owner/claims", { method: "POST", body: claim, token });
+
+export const fetchCafeFacts = (token: string, placeId: string) =>
+  request<CafeFacts>(`/api/owner/cafes/${encodeURIComponent(placeId)}/facts`, { token });
+
+export const saveCafeFacts = (token: string, placeId: string, facts: Partial<Record<FactKey, boolean | null>>) =>
+  request<CafeFacts>(`/api/owner/cafes/${encodeURIComponent(placeId)}/facts`, { method: "PUT", body: { facts }, token });
+
+export const fetchClaimsForReview = (token: string) => request<ClaimForReview[]>("/api/admin/claims", { token });
+
+export const decideClaim = (token: string, id: string, approve: boolean) =>
+  request<void>(`/api/admin/claims/${encodeURIComponent(id)}/${approve ? "approve" : "reject"}`, {
+    method: "POST",
+    token,
+  });

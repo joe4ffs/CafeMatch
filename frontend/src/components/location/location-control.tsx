@@ -1,7 +1,6 @@
 "use client";
 
 import { LocateFixed, MapPin } from "lucide-react";
-import { useState } from "react";
 
 import type { ChosenPlace, GeolocationState } from "@/hooks/use-geolocation";
 import { cn } from "@/lib/utils";
@@ -15,61 +14,43 @@ interface Props {
   className?: string;
 }
 
-/** Where we're searching from, with a place search whenever GPS is slow, refused or unwanted. */
+/**
+ * Where we're searching from (one status line) above an always-visible place search.
+ * Same height in every state, so nothing below jumps when GPS answers or fails.
+ */
 export function LocationControl({ location, onRetry, onChoosePlace, className }: Props) {
-  const [changing, setChanging] = useState(false);
-
-  if (location.status === "ready") {
-    const { place } = location;
-    return (
-      <div className={cn("flex flex-col gap-3 text-sm text-muted-foreground", className)}>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span className="flex items-center gap-2">
-            <MapPin className="size-4 shrink-0 text-emerald-700" aria-hidden />
-            {place ? (
-              <span>
-                Searching around <span className="font-medium text-foreground">{place.name}</span>
-              </span>
-            ) : (
-              "Searching around your current location"
-            )}
-          </span>
-          <TextButton onClick={() => setChanging((c) => !c)}>{changing ? "Cancel" : "Change"}</TextButton>
-        </div>
-        {changing && (
-          <LocationSearch
-            autoFocus
-            near={location.coords}
-            onChoose={(p) => {
-              setChanging(false);
-              onChoosePlace(p);
-            }}
-            onUseMyLocation={
-              place
-                ? () => {
-                    setChanging(false);
-                    onRetry();
-                  }
-                : undefined
-            }
-          />
-        )}
-      </div>
-    );
-  }
-
+  const ready = location.status === "ready";
+  const place = ready ? location.place : null;
   const problem = location.status === "error";
   const slow = location.status === "locating" && location.slow;
+
   return (
-    <div className={cn("flex flex-col gap-3 text-sm", className)} aria-live="polite">
-      <p className={cn("flex items-start gap-2", problem ? "text-destructive" : "text-muted-foreground")}>
-        <LocateFixed className={cn("mt-0.5 size-4 shrink-0", !problem && "animate-pulse")} aria-hidden />
+    <div className={cn("flex w-full max-w-md flex-col gap-2.5 text-sm", className)}>
+      <p
+        aria-live="polite"
+        className={cn("flex min-h-5 items-start gap-2", problem ? "text-destructive" : "text-muted-foreground")}
+      >
+        {ready ? (
+          <MapPin className="mt-0.5 size-4 shrink-0 text-emerald-700" aria-hidden />
+        ) : (
+          <LocateFixed className={cn("mt-0.5 size-4 shrink-0", !problem && "animate-pulse")} aria-hidden />
+        )}
         <span>
-          {problem
-            ? location.message
-            : slow
-              ? "Waiting for location. Choose Allow in your browser's prompt, or search for a place."
-              : "Finding your location…"}
+          {ready ? (
+            place ? (
+              <>
+                Searching around <span className="font-medium text-foreground">{place.name}</span>
+              </>
+            ) : (
+              "Searching around your current location"
+            )
+          ) : problem ? (
+            location.message
+          ) : slow ? (
+            "Waiting for location. Allow it in your browser, or search for a place."
+          ) : (
+            "Finding your location…"
+          )}
           {(problem || slow) && (
             <>
               {" "}
@@ -80,7 +61,11 @@ export function LocationControl({ location, onRetry, onChoosePlace, className }:
           )}
         </span>
       </p>
-      {(problem || slow) && <LocationSearch near={null} onChoose={onChoosePlace} />}
+      <LocationSearch
+        near={ready ? location.coords : null}
+        onChoose={onChoosePlace}
+        onUseMyLocation={place ? onRetry : undefined}
+      />
     </div>
   );
 }

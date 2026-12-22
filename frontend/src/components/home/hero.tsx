@@ -114,7 +114,7 @@ function Atmosphere() {
   );
 }
 
-/** One headline line; each word rises and de-blurs in turn, like steam settling. */
+/** One headline line; each word rises in turn, like steam settling. */
 function Words({ text, delay, className }: { text: string; delay: number; className?: string }) {
   return (
     <span className={cn("block", className)}>
