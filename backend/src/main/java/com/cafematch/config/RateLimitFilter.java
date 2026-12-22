@@ -27,6 +27,8 @@ public class RateLimitFilter extends OncePerRequestFilter {
     static final int PARSE_GLOBAL = 120;
     static final int SEARCH_PER_CLIENT = 60;
     static final int PHOTOS_PER_CLIENT = 200;
+    /** Type-ahead fires as people type (debounced to a few calls per word). */
+    static final int SUGGEST_PER_CLIENT = 120;
     private static final long WINDOW_MS = 60_000;
     private static final int MAX_TRACKED = 20_000;
 
@@ -55,6 +57,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
         boolean allowed = switch (bucket) {
             case "parse" -> take("parse:" + client, PARSE_PER_CLIENT) && take("parse:*", PARSE_GLOBAL);
             case "photos" -> take("photos:" + client, PHOTOS_PER_CLIENT);
+            case "suggest" -> take("suggest:" + client, SUGGEST_PER_CLIENT);
             default -> take("search:" + client, SEARCH_PER_CLIENT);
         };
         if (allowed) {
@@ -74,6 +77,8 @@ public class RateLimitFilter extends OncePerRequestFilter {
         String path = request.getRequestURI();
         if (path.equals("/api/recommendations/parse")) return "parse";
         if (path.startsWith("/api/photos")) return "photos";
+        if (path.equals("/api/locations/suggest")) return "suggest";
+        if (path.startsWith("/api/locations/")) return "search";
         // Enrichment polls often but only reads our own cache and café websites, never paid APIs.
         if (path.startsWith("/api/cafes/") && path.endsWith("/enrichment")) return null;
         if (path.equals("/api/cafes/enrichment")) return null;

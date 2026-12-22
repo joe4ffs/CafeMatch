@@ -22,9 +22,9 @@ const RADII: Option<string>[] = [
 
 export default function DiscoverPage() {
   const [radius, setRadius] = useState(2000);
-  const { state: location, retry: relocate, chooseArea } = useGeolocation();
+  const { state: location, retry: relocate, choosePlace } = useGeolocation();
   const coords = location.status === "ready" ? location.coords : null;
-  const area = location.status === "ready" ? location.area : null;
+  const place = location.status === "ready" ? location.place : null;
   const cafes = useNearbyCafes(coords, radius);
   const loading = location.status === "locating" || (coords != null && !cafes.data && !cafes.isError);
 
@@ -34,7 +34,7 @@ export default function DiscoverPage() {
         <div>
           <p className="text-xs font-medium tracking-[0.14em] text-caramel-ink uppercase">Nearby</p>
           <h1 className="mt-3 font-display text-4xl leading-[1.05] tracking-[-0.015em] sm:text-5xl">
-            Cafés <em className="text-caramel-ink">around {area ? area.name : "you"}</em>.
+            Cafés <em className="text-caramel-ink">around {place ? place.name : "you"}</em>.
           </h1>
           <p className="mt-3 max-w-md text-muted-foreground">
             Closest first. Want the best fit instead of the closest?{" "}
@@ -45,7 +45,7 @@ export default function DiscoverPage() {
               Find my café
             </Link>
           </p>
-          <LocationControl location={location} onRetry={relocate} onChooseArea={chooseArea} className="mt-5" />
+          <LocationControl location={location} onRetry={relocate} onChoosePlace={choosePlace} className="mt-5" />
         </div>
         <div className="flex items-center gap-3">
           <ChipGroup
@@ -73,7 +73,7 @@ export default function DiscoverPage() {
             icon={LocateFixed}
             title="Where should we look?"
           >
-            Share your location or pick an area above, and we&apos;ll list the cafés around it.
+            Share your location or search for a place above, and we&apos;ll list the cafés around it.
           </PageState>
         ) : cafes.isError ? (
           <PageState

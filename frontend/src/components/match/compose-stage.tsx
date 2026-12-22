@@ -10,8 +10,7 @@ import { ChipGroup } from "@/components/recommendation/chip-group";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
-import type { GeolocationState } from "@/hooks/use-geolocation";
-import type { Area } from "@/lib/areas";
+import type { ChosenPlace, GeolocationState } from "@/hooks/use-geolocation";
 import {
   BUDGET,
   describePreferences,
@@ -39,7 +38,7 @@ interface Props {
   onSubmit: () => void;
   location: GeolocationState;
   onRetryLocation: () => void;
-  onChooseArea: (area: Area) => void;
+  onChoosePlace: (place: ChosenPlace) => void;
   aiAvailable: boolean;
   /** Start with refinements open (e.g. when arriving from a homepage mood link). */
   refineOpenInitially: boolean;
@@ -54,7 +53,7 @@ export function ComposeStage({
   onSubmit,
   location,
   onRetryLocation,
-  onChooseArea,
+  onChoosePlace,
   aiAvailable,
   refineOpenInitially,
   notice,
@@ -138,7 +137,7 @@ export function ComposeStage({
 
         {/* Primary action + location state */}
         <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <LocationControl location={location} onRetry={onRetryLocation} onChooseArea={onChooseArea} className="sm:pt-3" />
+          <LocationControl location={location} onRetry={onRetryLocation} onChoosePlace={onChoosePlace} className="sm:pt-3" />
           <button
             type="submit"
             disabled={!ready}

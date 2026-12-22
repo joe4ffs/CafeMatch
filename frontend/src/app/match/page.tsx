@@ -80,7 +80,7 @@ function MatchFlowInner() {
   const searchParams = useSearchParams();
   const reduce = useReducedMotion();
   const config = useAppConfig();
-  const { state: location, retry: relocate, chooseArea } = useGeolocation();
+  const { state: location, retry: relocate, choosePlace } = useGeolocation();
   const coords = location.status === "ready" ? location.coords : null;
 
   const [presets] = useState(() => presetsFromUrl(searchParams));
@@ -232,7 +232,7 @@ function MatchFlowInner() {
             onSubmit={run}
             location={location}
             onRetryLocation={relocate}
-            onChooseArea={chooseArea}
+            onChoosePlace={choosePlace}
             aiAvailable={config.data?.aiConfigured !== false}
             refineOpenInitially={presets.fromUrl}
             notice={notice}

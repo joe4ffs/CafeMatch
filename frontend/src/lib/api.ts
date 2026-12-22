@@ -16,17 +16,19 @@ interface Options {
   body?: unknown;
   /** Supabase access token; required for per-user endpoints. */
   token?: string | null;
+  signal?: AbortSignal;
 }
 
-async function request<T>(path: string, { method = "GET", body, token }: Options = {}): Promise<T> {
+async function request<T>(path: string, { method = "GET", body, token, signal }: Options = {}): Promise<T> {
   const headers: Record<string, string> = { Accept: "application/json" };
   if (body !== undefined) headers["Content-Type"] = "application/json";
   if (token) headers.Authorization = `Bearer ${token}`;
 
   let res: Response;
   try {
-    res = await fetch(path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
-  } catch {
+    res = await fetch(path, { method, headers, signal, body: body === undefined ? undefined : JSON.stringify(body) });
+  } catch (e) {
+    if (signal?.aborted) throw e;
     throw new ApiError("Could not reach CafeMatch. Check your connection.", 0);
   }
   if (!res.ok) {
@@ -76,6 +78,29 @@ export function fetchRecommendations(coords: Coordinates, preferences: Preferenc
 export function parsePreferences(text: string) {
   return request<ParseResponse>("/api/recommendations/parse", { method: "POST", body: { text } });
 }
+
+export interface LocationSuggestion {
+  id: string;
+  name: string;
+  detail: string | null;
+}
+
+export interface ResolvedLocation {
+  id: string;
+  name: string | null;
+  lat: number;
+  lng: number;
+}
+
+export function suggestLocations(query: string, near: Coordinates | null, session: string, signal?: AbortSignal) {
+  return request<LocationSuggestion[]>(
+    `/api/locations/suggest?${qs({ q: query, lat: near?.lat, lng: near?.lng, session })}`,
+    { signal },
+  );
+}
+
+export const resolveLocation = (id: string, session: string) =>
+  request<ResolvedLocation>(`/api/locations/${encodeURIComponent(id)}?${qs({ session })}`);
 
 export const fetchFavoriteIds = (token: string) => request<string[]>("/api/favorites/ids", { token });
 

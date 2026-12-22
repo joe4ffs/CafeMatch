@@ -57,7 +57,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(PlaceNotFoundException.class)
     ProblemDetail notFound(PlaceNotFoundException e) {
-        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, "We couldn't find that café.");
+        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, "We couldn't find that place.");
     }
 
     @ExceptionHandler(ConstraintViolationException.class)

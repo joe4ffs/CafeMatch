@@ -32,6 +32,21 @@ public interface PlacesProvider {
 
     GooglePlace getPlace(String placeId);
 
+    /**
+     * Type-ahead suggestions for any place a user might search from: areas, streets, landmarks, cafés.
+     * Calls sharing a {@code sessionToken} (one typing session) are billed together with the
+     * {@link #resolveLocation} call that ends the session.
+     */
+    List<LocationSuggestion> suggestLocations(String input, Double lat, Double lng, String sessionToken);
+
+    /** Coordinates for a suggestion the user picked. */
+    ResolvedLocation resolveLocation(String id, String sessionToken);
+
+    /** @param detail the secondary line, e.g. "Dhaka, Bangladesh"; may be null */
+    record LocationSuggestion(String id, String name, String detail) {}
+
+    record ResolvedLocation(String id, String name, double lat, double lng) {}
+
     /** Resolves a photo resource name to a URL the browser can load. */
     String resolvePhotoUri(String photoName, int maxWidthPx);
 

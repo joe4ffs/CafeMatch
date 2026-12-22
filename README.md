@@ -27,7 +27,7 @@ The browser only talks to Next.js. Next.js forwards `/api/*` to Spring Boot on t
 - [x] Accounts (Supabase Auth): email/password, Google sign-in, password reset, account page
 - [x] Saved cafés (`/favorites`) with a heart on every card
 - [x] Demo mode: fictional, clearly labelled cafés for development without Google billing
-- [x] Works without GPS: pick a Dhaka area when location is denied, slow or unavailable (remembered across pages)
+- [x] Location search: type any area, road or landmark (Google Places Autocomplete; built-in Dhaka areas in demo mode). Works when GPS is denied or slow, and the pick is remembered across pages
 - [x] Hardening: per-client rate limits on paid endpoints (plus a global cap on AI calls), one problem-details error format, error pages, page titles, social preview image, sitemap and robots.txt
 - [ ] Map view (needs Google Maps billing: Places results must be shown on a Google Map)
 - [ ] Saved preferences, recommendation history, 👍/👎 feedback, visits and reviews
@@ -61,7 +61,7 @@ Without this step the app works fully, but the Sign in button and the save heart
 
 The backend verifies Supabase access tokens (JWKS, with issuer and audience checks). Everything under `/api/favorites` requires sign-in, and all other endpoints are public.
 
-**Rate limits** (per client per minute, in `RateLimitFilter`): 15 AI parses (and 120 across all clients), 60 searches and café lookups, 200 photos. Enrichment polling and `/api/health` are not limited. Over the limit the API answers `429` with `Retry-After`.
+**Rate limits** (per client per minute, in `RateLimitFilter`): 15 AI parses (and 120 across all clients), 60 searches and café lookups, 120 location suggestions, 200 photos. Enrichment polling and `/api/health` are not limited. Over the limit the API answers `429` with `Retry-After`.
 
 ## How recommendations work
 
@@ -98,6 +98,8 @@ First-party evidence (owner confirmations, visit feedback, user reports) has tab
 | GET | `/api/cafes/nearby?lat&lng&radius=2000&limit=10` | radius 100–50000 m, limit 1–20, closest first |
 | GET | `/api/cafes/{placeId}?lat&lng` | details: opening hours, amenities, up to 6 photos |
 | GET | `/api/photos?name=places/…/photos/…&maxWidth=800` | 302 redirect to the Google-hosted image |
+| GET | `/api/locations/suggest?q&lat&lng&session` | type-ahead places for the location search (cached for 6 h) |
+| GET | `/api/locations/{id}?session` | coordinates of a picked suggestion (Place Details Essentials, same session) |
 | POST | `/api/recommendations` | `{lat, lng, preferences}` → top 5 with `matchScore`, `reasons`, `caveats`, `breakdown` |
 | POST | `/api/recommendations/parse` | `{text}` → `{preferences, summary}` (Gemini) |
 | GET/PUT/DELETE | `/api/favorites`, `/api/favorites/ids`, `/api/favorites/{placeId}` | sign-in required (Bearer token from Supabase) |

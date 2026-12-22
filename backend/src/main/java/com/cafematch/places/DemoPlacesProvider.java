@@ -139,6 +139,16 @@ public class DemoPlacesProvider implements PlacesProvider {
     }
 
     @Override
+    public List<LocationSuggestion> suggestLocations(String input, Double lat, Double lng, String sessionToken) {
+        return DemoAreas.suggest(input, 6);
+    }
+
+    @Override
+    public ResolvedLocation resolveLocation(String id, String sessionToken) {
+        return DemoAreas.resolve(id).orElseThrow(() -> new PlaceNotFoundException(id));
+    }
+
+    @Override
     public String name() {
         return "demo";
     }

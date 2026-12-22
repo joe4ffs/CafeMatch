@@ -1,6 +1,7 @@
 package com.cafematch.places;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -397,6 +398,66 @@ public class PlacesClient implements PlacesProvider {
         return media.photoUri();
     }
 
+    /** Biases suggestions towards the user without excluding places elsewhere (the API's maximum). */
+    static final double SUGGEST_BIAS_RADIUS_M = 50_000;
+    static final String SUGGEST_FIELD_MASK =
+            "suggestions.placePrediction.placeId,suggestions.placePrediction.structuredFormat";
+    /** Essentials-tier fields only: a picked suggestion costs the cheapest Place Details SKU. */
+    static final String LOCATION_FIELD_MASK = "id,location,shortFormattedAddress";
+
+    @Override
+    public List<LocationSuggestion> suggestLocations(String input, Double lat, Double lng, String sessionToken) {
+        requireKey();
+        Map<String, Object> body = new HashMap<>();
+        body.put("input", input);
+        if (sessionToken != null) body.put("sessionToken", sessionToken);
+        if (lat != null && lng != null) {
+            body.put("locationBias", Map.of("circle", Map.of(
+                    "center", Map.of("latitude", lat, "longitude", lng),
+                    "radius", SUGGEST_BIAS_RADIUS_M)));
+        }
+        AutocompleteResponse response = call(() -> restClient.post()
+                .uri("/v1/places:autocomplete")
+                .header("X-Goog-FieldMask", SUGGEST_FIELD_MASK)
+                .body(body)
+                .retrieve()
+                .onStatus(HttpStatusCode::isError, (req, res) -> {
+                    throw failure("Places autocomplete", res.getStatusCode().value());
+                })
+                .body(AutocompleteResponse.class));
+        if (response == null || response.suggestions() == null) return List.of();
+        return response.suggestions().stream()
+                .map(AutocompleteSuggestion::placePrediction)
+                .filter(p -> p != null && p.placeId() != null && p.structuredFormat() != null
+                        && p.structuredFormat().mainText() != null)
+                .map(p -> new LocationSuggestion(p.placeId(), p.structuredFormat().mainText().text(),
+                        p.structuredFormat().secondaryText() == null ? null : p.structuredFormat().secondaryText().text()))
+                .toList();
+    }
+
+    @Override
+    public ResolvedLocation resolveLocation(String id, String sessionToken) {
+        requireKey();
+        LocationDetails details = call(() -> restClient.get()
+                .uri(b -> {
+                    b.path("/v1/places/{id}");
+                    if (sessionToken != null) b.queryParam("sessionToken", sessionToken);
+                    return b.build(id);
+                })
+                .header("X-Goog-FieldMask", LOCATION_FIELD_MASK)
+                .retrieve()
+                .onStatus(status -> status.value() == 404 || status.value() == 400, (req, res) -> {
+                    throw new PlaceNotFoundException(id);
+                })
+                .onStatus(HttpStatusCode::isError, (req, res) -> {
+                    throw failure("Places location lookup", res.getStatusCode().value());
+                })
+                .body(LocationDetails.class));
+        if (details == null || details.location() == null) throw new PlaceNotFoundException(id);
+        return new ResolvedLocation(id, details.shortFormattedAddress(),
+                details.location().latitude(), details.location().longitude());
+    }
+
     @Override
     public String name() {
         return "google";
@@ -415,6 +476,24 @@ public class PlacesClient implements PlacesProvider {
             throw new UpstreamException("Places API unreachable: " + e.getMessage(), e);
         }
     }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    record AutocompleteResponse(List<AutocompleteSuggestion> suggestions) {}
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    record AutocompleteSuggestion(PlacePrediction placePrediction) {}
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    record PlacePrediction(String placeId, StructuredFormat structuredFormat) {}
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    record StructuredFormat(FormattedText mainText, FormattedText secondaryText) {}
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    record FormattedText(String text) {}
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    record LocationDetails(String id, GooglePlace.LatLng location, String shortFormattedAddress) {}
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     record NearbyResponse(List<GooglePlace> places, String nextPageToken) {}
